@@ -1,5 +1,122 @@
+import { CreateButton } from "@/components/refine-ui/buttons/create";
+import { DataTable } from "@/components/refine-ui/data-table/data-table";
+import { Breadcrumb } from "@/components/refine-ui/layout/breadcrumb";
+import { ListView } from "@/components/refine-ui/views/list-view";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DEPARTMENT_OPTIONS } from "@/constants";
+import { Search } from "lucide-react";
+import { useTable } from "@refinedev/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { useMemo, useState } from "react";
+import { Subject } from "@/types";
+import { Badge } from "@/components/ui/badge";
+
 const SubjectsList = () => {
-  return <div>SubjectsList</div>;
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedDepartment, setSelectedDepartment] = useState("all");
+
+  const departmentFilters =
+    selectedDepartment === "all"
+      ? []
+      : [{ field: "department", operator: "eq" as const, value: selectedDepartment }];
+  const searchFilters=searchQuery ? [{ field: "name", operator: "contains" as const, value: searchQuery }] : [];
+  const subjectTable = useTable<Subject>({
+    columns: useMemo<ColumnDef<Subject>[]>(
+      () => [
+        {
+          id: "code",
+          accessorKey: "code",
+          size: 100,
+          header:()=> <p className="column-title m1-2">Code</p>,
+          cell:({getValue}) => <Badge>{getValue<string>()}</Badge>
+        },
+        {
+          id: "name",
+          accessorKey: "name",
+          size: 200,
+          header:()=> <p className="column-title m1-2">Name</p>,
+          cell:({getValue}) => <span className="text-foreground">{getValue<string>()}</span>,
+          filterFn:'includesString'
+        },
+        {
+          id: "department",
+          accessorKey: "department",
+          size: 150,
+          header:()=> <p className="column-title">Department</p>,
+          cell:({getValue}) => <Badge variant="secondary">{getValue<string>()}</Badge>,
+          
+        },
+        {
+          id:"description",
+          accessorKey:"description",
+          size:300,
+          header:()=> <p className="column-title">Description</p>,
+          cell:({getValue}) => <span className="truncate line-clamp-2">{getValue<string>()}</span>,
+          filterFn:'includesString'
+        }
+      ],[]),
+    refineCoreProps: {
+      resource: "subjects",
+      pagination: { pageSize: 10, mode: "server" },
+      filters: {
+        permanent:[...departmentFilters,...searchFilters]
+      },
+      sorters: {},
+    },
+  });
+  
+ return (
+  <ListView>
+    <Breadcrumb />
+
+    <h1 className="page-title">Subjects</h1>
+
+    <div className="intro-row">
+      <p>
+        Quickly view and manage all subjects in the system. You can add new
+        subjects, edit existing ones, or remove them as needed. Use the search
+        and filter options to find specific subjects easily.
+      </p>
+
+      <div className="actions-row">
+        <div className="search-field">
+           <Search className="search-icon"/>
+            
+            <input type="text" 
+            placeholder="Search subjects..." 
+            className="pl-1 w-full"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            />
+        </div>
+        <div className="flex gap-2 w-full sm:w-auto"> 
+          <Select value={selectedDepartment}
+          onValueChange={setSelectedDepartment}>
+            <SelectTrigger>
+              <SelectValue placeholder="Filter by department..."/>
+            </SelectTrigger>
+
+            <SelectContent>
+              <SelectItem value="all">All Departments</SelectItem>
+              {
+                DEPARTMENT_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))
+              }
+            </SelectContent>
+            
+          </Select>
+
+          <CreateButton/>
+
+        </div>
+      </div>
+    </div>
+    <DataTable table={subjectTable}/>
+  </ListView>
+ );
 };
 
 export default SubjectsList;

@@ -1,0 +1,8 @@
+export const DEPARTMENTS = [
+    'CS', 'IT', 'ECE', 'EEE', 'MECH', 'CIVIL', 'CHEMICAL', 'BIOTECH', 'AEROSPACE', 'AUTOMOBILE', 'TEXTILE', 'METALLURGY', 'MINING', 'PETROLEUM', 'NUCLEAR', 'MARINE', 'INDUSTRIAL', 'AGRICULTURAL', 'FOOD TECHNOLOGY'
+]
+
+export const DEPARTMENT_OPTIONS=DEPARTMENTS.map((dept) => ({
+    value: dept,
+    label: dept
+}))
